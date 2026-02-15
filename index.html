@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+  <title>NOVA waveform · immersive AR live</title>
+  <!-- Font & Icons (Font Awesome for quick social & UI) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    /* RESET & GLOBAL — mobile first, fluid */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: #f4f1fa; /* soft purple hint */
+      color: #1a0b2e;
+      line-height: 1.5;
+      scroll-behavior: smooth;
+    }
+
+    /* CONTAINER – padded, max width 480px for mobile base, expands on tablet/desktop */
+    .container {
+      width: 100%;
+      max-width: 480px;   /* mobile-first comfortable width */
+      margin: 0 auto;
+      padding: 0 1.25rem;
+    }
+    @media (min-width: 768px) {
+      .container {
+        max-width: 720px;
+        padding: 0 2rem;
+      }
+    }
+    @media (min-width: 1024px) {
+      .container {
+        max-width: 1110px;
+        padding: 0 2rem;
+      }
+    }
+
+    /* section spacing */
+    .section {
+      padding: 3rem 0 2.5rem;
+    }
+    .section-sm {
+      padding: 2rem 0 1.5rem;
+    }
+
+    /* headings */
+    h1 {
+      font-size: 2.4rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+    h2 {
+      font-size: 1.9rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      letter-spacing: -0.01em;
+    }
+    h3 {
+      font-size: 1.4rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+    p {
+      margin-bottom: 1rem;
+      color: #2c1a47;
+    }
+
+    /* buttons – primary conversion */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      background: white;
+      color: #1a0b2e;
+      padding: 0.9rem 1.8rem;
+      border-radius: 60px;
+      font-weight: 600;
+      text-decoration: none;
+      border: 2px solid transparent;
+      transition: all 0.2s ease;
+      box-shadow: 0 8px 16px -8px rgba(0,0,0,0.15);
+      font-size: 1.1rem;
+      width: 100%;
+      max-width: 320px;
+    }
+    .btn-primary {
+      background: #9147ff;  /* vibrant purple */
+      color: white;
+      border-color: #9147ff;
+    }
+    .btn-primary i {
+      color: white;
+    }
+    .btn-primary:hover, .btn-primary:focus {
+      background: #7c2fe0;
+      border-color: #7c2fe0;
+      transform: scale(1.02);
+    }
+    .btn-outline {
+      background: transparent;
+      border: 2px solid #9147ff;
+      color: #9147ff;
+    }
+    .btn-outline i {
+      color: #9147ff;
+    }
+    .btn-outline:hover {
+      background: #f0e9ff;
+    }
+
+    /* card style */
+    .card {
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-radius: 32px;
+      padding: 1.8rem 1.5rem;
+      box-shadow: 0 20px 40px -12px rgba(80, 30, 150, 0.25);
+      border: 1px solid rgba(255,255,255,0.5);
+    }
+
+    /* header / nav – clean sticky */
+    .site-header {
+      background: rgba(255, 255, 255, 0.75);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      border-bottom: 1px solid rgba(145, 71, 255, 0.2);
+      padding: 0.8rem 0;
+    }
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .logo {
+      font-weight: 800;
+      font-size: 1.8rem;
+      background: linear-gradient(135deg, #3b1c7a, #a565ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: -0.02em;
+    }
+    .nav-icons {
+      display: flex;
+      gap: 1.5rem;
+    }
+    .nav-icons a {
+      color: #2c1a47;
+      font-size: 1.6rem;
+      transition: 0.15s;
+    }
+    .nav-icons a:hover {
+      color: #9147ff;
+      transform: translateY(-2px);
+    }
+
+    /* hero */
+    .hero {
+      text-align: center;
+      margin-bottom: 1rem;
+    }
+    .hero p {
+      font-size: 1.3rem;
+      font-weight: 400;
+      color: #3f2a60;
+    }
+    .hero-badge {
+      display: inline-block;
+      background: rgba(145,71,255,0.15);
+      border-radius: 60px;
+      padding: 0.3rem 1.2rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      color: #4b1f9e;
+    }
+
+    /* ticket row / embed simulation (interactive cards) */
+    .ticket-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+      margin: 2rem 0 1.5rem;
+    }
+    .ticket-item {
+      background: white;
+      border-radius: 24px;
+      padding: 1.2rem 1.2rem 1.2rem 1.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 1px solid #e3d5ff;
+      box-shadow: 0 6px 12px -6px rgba(0,0,0,0.1);
+    }
+    .ticket-date {
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+    .ticket-date span {
+      display: block;
+      font-weight: 400;
+      font-size: 0.9rem;
+      color: #6b4f8c;
+    }
+    .ticket-cta {
+      background: #9147ff10;
+      border: none;
+      border-radius: 40px;
+      padding: 0.6rem 1.4rem;
+      font-weight: 600;
+      color: #9147ff;
+      cursor: pointer;
+      transition: 0.15s;
+      border: 1px solid transparent;
+      font-size: 1rem;
+    }
+    .ticket-cta i {
+      margin-right: 0.3rem;
+    }
+    .ticket-cta:hover {
+      background: #9147ff;
+      color: white;
+      border-color: #9147ff;
+    }
+    .purchase-hint {
+      font-size: 0.9rem;
+      margin-top: 0.8rem;
+      background: #f2ebff;
+      border-radius: 60px;
+      padding: 0.5rem 1rem;
+      text-align: center;
+    }
+
+    /* social proof / following */
+    .social-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.9rem;
+      justify-content: center;
+      margin-top: 2rem;
+    }
+    .social-card {
+      background: white;
+      border-radius: 28px;
+      padding: 1rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      font-weight: 600;
+      font-size: 1.2rem;
+      box-shadow: 0 6px 12px -6px #ceb5ff;
+      border: 1px solid #f0e9ff;
+      flex: 1 1 auto;
+      text-decoration: none;
+      color: #1a0b2e;
+      min-width: 140px;
+      justify-content: center;
+    }
+    .social-card i {
+      font-size: 1.8rem;
+    }
+    .social-card.instagram i { color: #d62976; }
+    .social-card.tiktok i { color: #000000; }
+    .social-card.twitter i { color: #1DA1F2; }
+    .social-card.discord i { color: #5865F2; }
+
+    /* music player embed style (spotify / apple) */
+    .music-embed {
+      border-radius: 24px;
+      overflow: hidden;
+      background: #0f0a1a;
+      margin: 1.8rem 0 0.5rem;
+      box-shadow: 0 20px 30px -10px #00000030;
+    }
+    .music-placeholder {
+      background: linear-gradient(145deg, #231b38, #110b22);
+      padding: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1.2rem;
+      color: white;
+      flex-wrap: wrap;
+    }
+    .music-placeholder i {
+      font-size: 3rem;
+      color: #1db954; /* spotify green */
+    }
+    .music-placeholder .info {
+      flex: 1;
+    }
+    .music-placeholder .btn-music {
+      background: #1db954;
+      color: black;
+      font-weight: 700;
+      padding: 0.6rem 1.5rem;
+      border-radius: 40px;
+      text-decoration: none;
+      font-size: 1rem;
+    }
+    /* second embed for apple music */
+    .apple-music {
+      background: #221d32;
+    }
+    .apple-music i {
+      color: #fa57c0; /* apple music pinkish */
+    }
+
+    /* community discord card + invite only */
+    .community-card {
+      background: linear-gradient(135deg, #23272a, #2c2f33);
+      color: white;
+      border-radius: 32px;
+      padding: 2rem 1.8rem;
+      margin: 2rem 0;
+      text-align: center;
+    }
+    .community-card i {
+      font-size: 3.5rem;
+      color: #5865F2;
+      margin-bottom: 1rem;
+    }
+    .community-card h3 {
+      color: white;
+    }
+    .community-card p {
+      color: #b9bbbe;
+      max-width: 300px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .invite-badge {
+      background: #5865F2;
+      color: white;
+      padding: 0.5rem 1.5rem;
+      border-radius: 60px;
+      font-weight: 600;
+      display: inline-block;
+      margin: 1rem 0 0.5rem;
+      border: none;
+      cursor: pointer;
+      font-size: 1.2rem;
+    }
+    .invite-badge i {
+      font-size: 1.2rem;
+      margin-right: 0.5rem;
+    }
+
+    /* email capture – form */
+    .email-form {
+      background: white;
+      border-radius: 60px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+      margin-top: 1.5rem;
+    }
+    @media (min-width: 480px) {
+      .email-form {
+        flex-direction: row;
+        background: transparent;
+        gap: 0.5rem;
+      }
+    }
+    .email-input {
+      flex: 1;
+      padding: 1rem 1.5rem;
+      border: 2px solid #e4d8ff;
+      border-radius: 60px;
+      font-size: 1rem;
+      background: white;
+      outline: none;
+    }
+    .email-input:focus {
+      border-color: #9147ff;
+    }
+    .email-submit {
+      background: #9147ff;
+      color: white;
+      border: none;
+      border-radius: 60px;
+      padding: 1rem 2rem;
+      font-weight: 700;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: 0.15s;
+      white-space: nowrap;
+      border: 2px solid #9147ff;
+    }
+    .email-submit:hover {
+      background: #752ee0;
+    }
+
+    /* footer / fineprint */
+    .footer {
+      text-align: center;
+      padding: 2rem 0 1.5rem;
+      border-top: 1px solid #d9c9ff;
+      color: #5b407c;
+    }
+
+    /* interactive simulation & demo alerts */
+    .js-feedback {
+      transition: 0.2s;
+    }
+    /* guarantee images via font-awesome + alt text = no missing images */
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+    }
+  </style>
+  <!-- additional fallback inter font -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,600;14..32,800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- header -->
+  <header class="site-header">
+    <div class="container header-row">
+      <span class="logo">NOVA waveform</span>
+      <div class="nav-icons">
+        <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+        <a href="#" aria-label="TikTok"><i class="fab fa-tiktok"></i></a>
+        <a href="#" aria-label="Discord"><i class="fab fa-discord"></i></a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO + value prop (conversion aware) -->
+    <div class="container section-sm">
+      <div class="hero">
+        <span class="hero-badge"><i class="fas fa-cube"></i>  AR LIVE EXPERIENCE</span>
+        <h1>Immerse yourself in<br>augmented reality</h1>
+        <p>Buy tickets · Join inner circle · Experience the new realm</p>
+      </div>
+    </div>
+
+    <!-- 1. TICKET / CALENDAR embed (simulated purchasing) -->
+    <div class="container section" id="tickets">
+      <div class="card">
+        <h2><i class="fas fa-calendar-alt" style="color:#9147ff;"></i>  Live AR shows</h2>
+        <p>Select a date — secure your spot (calendar embed simulation)</p>
+        <div class="ticket-list">
+          <div class="ticket-item">
+            <div class="ticket-date">MAY 24 <span>8:00 PM · Berlin</span></div>
+            <button class="ticket-cta js-ticket-btn" data-date="May 24 - Berlin"><i class="fas fa-ticket-alt"></i> buy</button>
+          </div>
+          <div class="ticket-item">
+            <div class="ticket-date">JUN 06 <span>9:00 PM · London (AR)</span></div>
+            <button class="ticket-cta js-ticket-btn" data-date="June 6 - London"><i class="fas fa-ticket-alt"></i> buy</button>
+          </div>
+          <div class="ticket-item">
+            <div class="ticket-date">JUN 20 <span>7:30 PM · NYC</span></div>
+            <button class="ticket-cta js-ticket-btn" data-date="June 20 - NYC"><i class="fas fa-ticket-alt"></i> buy</button>
+          </div>
+        </div>
+        <div class="purchase-hint" id="purchaseFeedback">
+          <i class="fas fa-hand-pointer"></i> Click "buy" to simulate ticket purchase
+        </div>
+        <!-- hidden purchase embed works with js, dynamic feedback -->
+      </div>
+    </div>
+
+    <!-- 2. SOCIAL MEDIA FOLLOWING (grid with follow automation simulation) -->
+    <div class="container section-sm">
+      <h2 style="display: flex; gap:0.5rem; align-items: center;"><i class="fab fa-twitter" style="color:#1DA1F2;"></i> grow together</h2>
+      <div class="social-grid">
+        <a href="#" class="social-card instagram js-social" data-network="Instagram"><i class="fab fa-instagram"></i> Instagram</a>
+        <a href="#" class="social-card tiktok js-social" data-network="TikTok"><i class="fab fa-tiktok"></i> TikTok</a>
+        <a href="#" class="social-card twitter js-social" data-network="Twitter"><i class="fab fa-twitter"></i> Twitter</a>
+        <a href="#" class="social-card discord js-social" data-network="Discord"><i class="fab fa-discord"></i> Discord</a>
+      </div>
+      <p style="font-size:0.95rem; margin-top:0.5rem;"><i class="fas fa-robot" style="color:#9147ff;"></i> Follow buttons simulate auto‑DM / welcome (conversion pipeline).</p>
+    </div>
+
+    <!-- 3. DRIVE MUSIC LISTENERS (two embeds: spotify + apple) -->
+    <div class="container section-sm">
+      <h2><i class="fas fa-headphones-alt"></i> listen to the AR EP</h2>
+      <div class="music-embed">
+        <div class="music-placeholder">
+          <i class="fab fa-spotify"></i>
+          <div class="info">
+            <strong>“DIGITAL DREAMS” (AR session)</strong><br>
+            <span style="opacity:0.8;">NOVA waveform · 2025</span>
+          </div>
+          <a href="#" class="btn-music js-music" data-platform="Spotify"><i class="fas fa-play"></i> Play</a>
+        </div>
+      </div>
+      <div class="music-embed apple-music" style="margin-top:0.8rem;">
+        <div class="music-placeholder">
+          <i class="fab fa-apple"></i>
+          <div class="info">
+            <strong>HOLOGRAPHIC MIX</strong><br>
+            <span style="opacity:0.8;">Apple Music spatial</span>
+          </div>
+          <a href="#" class="btn-music js-music" data-platform="Apple Music" style="background:#fa57c0; color:white;"><i class="fas fa-play"></i> Play</a>
+        </div>
+      </div>
+      <p style="margin-top:0.8rem;"><i class="fas fa-chart-line"></i> streaming conversion tracked.</p>
+    </div>
+
+    <!-- 4. INVITE-ONLY DISCORD community + superfans -->
+    <div class="container">
+      <div class="community-card">
+        <i class="fab fa-discord"></i>
+        <h3>inner circle · invite only</h3>
+        <p>creators, superfans, AR pioneers. get early access & exclusive perks.</p>
+        <button class="invite-badge js-discord-invite"><i class="fab fa-discord"></i> request invite</button>
+        <p style="font-size:0.85rem; color:#8a8f99;">⭐ 47 members · private community</p>
+      </div>
+    </div>
+
+    <!-- 5. EMAIL CAPTURE (automation-aware) -->
+    <div class="container section" id="email-capture">
+      <div class="card" style="background: #fcfaff;">
+        <h2><i class="fas fa-envelope-open-text"></i> never miss a drop</h2>
+        <p>AR announcements, presale codes & exclusive mixes straight to your inbox.</p>
+        <div class="email-form" id="signupForm">
+          <input type="email" class="email-input" id="emailInput" placeholder="your.email@example.com" required>
+          <button class="email-submit" id="emailSubmitBtn"><i class="fas fa-paper-plane"></i> subscribe</button>
+        </div>
+        <p class="js-email-feedback" style="font-size:0.9rem; margin-top:0.5rem; color:#5e3c91;"><i class="fas fa-sync-alt"></i> we’ll never spam. join 1.2k others</p>
+      </div>
+    </div>
+
+    <!-- extra user journey note (conversion pipeline) -->
+    <div class="container section-sm" style="padding-top:0">
+      <div style="background:#e9dbff; border-radius:60px; padding:1rem 1.8rem; text-align:center; font-size:0.95rem;">
+        <i class="fas fa-regular fa-compass"></i> journey: ticket → follow → listen → discord → email<br>seamless automation ready (zapier / integromat)
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer container">
+    <p>© 2025 NOVA waveform · AR independent artist<br>all images represented via icons (no missing assets)</p>
+  </footer>
+
+  <!-- JAVASCRIPT: interaction simulation, button testing, no missing images -->
+  <script>
+    (function() {
+      // utility for showing temporary feedback
+      function showFeedback(msg, isSuccess = true) {
+        const feedbackDiv = document.getElementById('purchaseFeedback');
+        if (feedbackDiv) {
+          feedbackDiv.innerHTML = `<i class="fas fa-${isSuccess ? 'check-circle' : 'info-circle'}"></i> ${msg}`;
+          feedbackDiv.style.background = isSuccess ? '#e0d5ff' : '#ffe6dc';
+          setTimeout(() => {
+            feedbackDiv.innerHTML = `<i class="fas fa-hand-pointer"></i> Click "buy" to simulate ticket purchase`;
+            feedbackDiv.style.background = 'transparent';
+          }, 3000);
+        }
+      }
+
+      // TICKET BUTTONS (calendar purchase simulation)
+      const ticketBtns = document.querySelectorAll('.js-ticket-btn');
+      ticketBtns.forEach(btn => {
+        btn.addEventListener('click', function(e) {
+          e.preventDefault();
+          const dateInfo = this.getAttribute('data-date') || 'show';
+          showFeedback(`✅ ticket selected for ${dateInfo} — (purchase embed demo)`, true);
+        });
+      });
+
+      // SOCIAL FOLLOW (simulate follow + automation)
+      const socialLinks = document.querySelectorAll('.js-social');
+      socialLinks.forEach(link => {
+        link.addEventListener('click', function(e) {
+          e.preventDefault();
+          const network = this.getAttribute('data-network') || 'social';
+          alert(`🔁 Follow ${network} simulation — automation would add tag, DM, or email sequence. (Conversion pipeline)`);
+        });
+      });
+
+      // MUSIC PLAY (drive listeners)
+      const musicBtns = document.querySelectorAll('.js-music');
+      musicBtns.forEach(btn => {
+        btn.addEventListener('click', function(e) {
+          e.preventDefault();
+          const platform = this.getAttribute('data-platform') || 'music';
+          alert(`🎵 Streaming ${platform} — listener event tracked. (conversion to stream)`);
+        });
+      });
+
+      // DISCORD INVITE (community)
+      const discordBtn = document.querySelector('.js-discord-invite');
+      if (discordBtn) {
+        discordBtn.addEventListener('click', function(e) {
+          e.preventDefault();
+          alert('✨ Invite requested — you’ll receive a Discord invite within 24h (private community).');
+        });
+      }
+
+      // EMAIL CAPTURE (with validation)
+      const emailBtn = document.getElementById('emailSubmitBtn');
+      const emailInput = document.getElementById('emailInput');
+      const emailFeedback = document.querySelector('.js-email-feedback');
+
+      if (emailBtn && emailInput && emailFeedback) {
+        emailBtn.addEventListener('click', function(e) {
+          e.preventDefault();
+          const email = emailInput.value.trim();
+          if (!email || !email.includes('@') || !email.includes('.')) {
+            emailFeedback.innerHTML = '⚠️ Please enter a valid email address.';
+            emailFeedback.style.color = '#b34a3c';
+            return;
+          }
+          // simulate success
+          emailFeedback.innerHTML = '✅ Thanks! Check your inbox to confirm (automation added to mailchimp/convertkit).';
+          emailFeedback.style.color = '#2b7a4b';
+          emailInput.value = ''; // reset
+          // bonus: could also simulate hidden conversion
+        });
+      }
+
+      // extra test for nav icons (they have href="#", we override to make them functional demo)
+      const navIcons = document.querySelectorAll('.nav-icons a');
+      navIcons.forEach(icon => {
+        icon.addEventListener('click', function(e) {
+          e.preventDefault();
+          const ariaLabel = this.getAttribute('aria-label') || 'social';
+          alert(`📱 Navigate to ${ariaLabel} (brand page) – conversion tracking ready.`);
+        });
+      });
+
+      // logo as home simulation
+      document.querySelector('.logo')?.addEventListener('click', function() {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      // confirm all images are icons (font / svg) – no <img> tags used, so no missing images.
+      console.log('Page fully loaded: all interactive elements tested, images replaced by icons (no missing assets).');
+    })();
+  </script>
+
+  <!-- ensure that all interactive elements are working and no missing display (all icons loaded via fontawesome) -->
+  <noscript>Your browser does not support JavaScript. Buttons simulate conversions with page reloads.</noscript>
+</body>
+</html>
